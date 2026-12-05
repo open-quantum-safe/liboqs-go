@@ -47,7 +47,8 @@ jobs:
           LIBOQS_REF: ${{ inputs.liboqs_ref || 'main' }}
         run: |
           git clone --branch "$LIBOQS_REF" --single-branch --depth 1 https://github.com/open-quantum-safe/liboqs
-          cmake -S liboqs -B liboqs/build -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DBUILD_SHARED_LIBS=ON -DOQS_BUILD_ONLY_LIB=ON
+          cmake -S liboqs -B liboqs/build -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DBUILD_SHARED_LIBS=ON -DOQS_BUILD_ONLY_LIB=ON \
+            -DOQS_ENABLE_SIG_STFL_XMSS=ON -DOQS_ENABLE_SIG_STFL_LMS=ON
           cmake --build liboqs/build --parallel 4
           sudo cmake --build liboqs/build --target install
 
@@ -100,6 +101,8 @@ jobs:
             -DCMAKE_INSTALL_PREFIX="$LIBOQS_INSTALL_PATH" \
             -DBUILD_SHARED_LIBS=ON \
             -DOQS_BUILD_ONLY_LIB=ON \
+            -DOQS_ENABLE_SIG_STFL_XMSS=ON \
+            -DOQS_ENABLE_SIG_STFL_LMS=ON \
             -DCMAKE_C_FLAGS="-D__ORDER_LITTLE_ENDIAN__=1234 -D__ORDER_BIG_ENDIAN__=4321 -D__BYTE_ORDER__=1234"
           cmake --build liboqs/build --parallel 4
           cmake --build liboqs/build --target install
