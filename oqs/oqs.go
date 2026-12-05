@@ -117,6 +117,14 @@ type KeyEncapsulationDetails struct {
 	LengthSecretKey    int
 	LengthCiphertext   int
 	LengthSharedSecret int
+	// LengthKeypairSeed is the seed length, in bytes, for
+	// KeyEncapsulation.GenerateKeyPairDerand, or 0 if the KEM does not support
+	// derandomized key generation.
+	LengthKeypairSeed int
+	// LengthEncapsSeed is the seed length, in bytes, for
+	// KeyEncapsulation.EncapSecretDerand, or 0 if the KEM does not support
+	// derandomized encapsulation.
+	LengthEncapsSeed int
 }
 
 // String converts the KEM algorithm details to a string representation. Use
@@ -130,7 +138,9 @@ func (kemDetails KeyEncapsulationDetails) String() string {
 		"Length public key (bytes): %d\n"+
 		"Length secret key (bytes): %d\n"+
 		"Length ciphertext (bytes): %d\n"+
-		"Length shared secret (bytes): %d",
+		"Length shared secret (bytes): %d\n"+
+		"Length keypair seed (bytes): %d\n"+
+		"Length encapsulation seed (bytes): %d",
 		kemDetails.Name,
 		kemDetails.Version,
 		kemDetails.ClaimedNISTLevel,
@@ -138,7 +148,9 @@ func (kemDetails KeyEncapsulationDetails) String() string {
 		kemDetails.LengthPublicKey,
 		kemDetails.LengthSecretKey,
 		kemDetails.LengthCiphertext,
-		kemDetails.LengthSharedSecret)
+		kemDetails.LengthSharedSecret,
+		kemDetails.LengthKeypairSeed,
+		kemDetails.LengthEncapsSeed)
 }
 
 // KeyEncapsulation defines the KEM main data structure.
@@ -177,6 +189,8 @@ func (kem *KeyEncapsulation) Init(algName string, secretKey []byte) error {
 	kem.algDetails.LengthSecretKey = int(kem.kem.length_secret_key)
 	kem.algDetails.LengthCiphertext = int(kem.kem.length_ciphertext)
 	kem.algDetails.LengthSharedSecret = int(kem.kem.length_shared_secret)
+	kem.algDetails.LengthKeypairSeed = int(kem.kem.length_keypair_seed)
+	kem.algDetails.LengthEncapsSeed = int(kem.kem.length_encaps_seed)
 	return nil
 }
 
@@ -206,6 +220,44 @@ func (kem *KeyEncapsulation) GenerateKeyPair() ([]byte, error) {
 	return publicKey, nil
 }
 
+// GenerateKeyPairDerand deterministically generates a pair of secret
+// key/public key from seed and returns the public key. As with
+// KeyEncapsulation.GenerateKeyPair, the secret key is stored inside the kem
+// receiver.
+//
+// The seed must be exactly Details().LengthKeypairSeed bytes long. Only some
+// KEMs support derandomized key generation (in liboqs 0.17.0, only ML-KEM, for
+// which the seed is the 64-byte d || z seed of FIPS 203); for all others
+// LengthKeypairSeed is 0 and an error is returned. The seed fully determines
+// the secret key: generate it with a cryptographically secure RNG and protect
+// it like the secret key itself.
+func (kem *KeyEncapsulation) GenerateKeyPairDerand(seed []byte) ([]byte, error) {
+	if kem.algDetails.LengthKeypairSeed == 0 {
+		return nil, errors.New(`"` + kem.algDetails.Name +
+			`" KEM does not support derandomized keypair generation`)
+	}
+	if len(seed) != kem.algDetails.LengthKeypairSeed {
+		return nil, errors.New("incorrect seed length")
+	}
+
+	publicKey := make([]byte, kem.algDetails.LengthPublicKey)
+	secretKey := make([]byte, kem.algDetails.LengthSecretKey)
+
+	rv := C.OQS_KEM_keypair_derand(
+		kem.kem,
+		bytePtr(publicKey),
+		bytePtr(secretKey),
+		bytePtr(seed),
+	)
+
+	if rv != C.OQS_SUCCESS {
+		return nil, errors.New("can not generate keypair")
+	}
+
+	kem.secretKey = secretKey
+	return publicKey, nil
+}
+
 // ExportSecretKey exports the corresponding secret key from the kem receiver.
 func (kem *KeyEncapsulation) ExportSecretKey() []byte {
 	return kem.secretKey
@@ -228,6 +280,47 @@ func (kem *KeyEncapsulation) EncapSecret(publicKey []byte) (ciphertext,
 		(*C.uint8_t)(unsafe.Pointer(&ciphertext[0])),
 		(*C.uint8_t)(unsafe.Pointer(&sharedSecret[0])),
 		(*C.uint8_t)(unsafe.Pointer(&publicKey[0])),
+	)
+
+	if rv != C.OQS_SUCCESS {
+		return nil, nil, errors.New("can not encapsulate secret")
+	}
+
+	return ciphertext, sharedSecret, nil
+}
+
+// EncapSecretDerand deterministically encapsulates a secret using a public key
+// and seed, and returns the corresponding ciphertext and shared secret.
+//
+// The seed must be exactly Details().LengthEncapsSeed bytes long. Only some
+// KEMs support derandomized encapsulation (in liboqs 0.17.0, only ML-KEM); for
+// all others LengthEncapsSeed is 0 and an error is returned. The seed fully
+// determines the shared secret: generate it with a cryptographically secure
+// RNG, keep it secret, and never reuse it. Prefer KeyEncapsulation.EncapSecret
+// unless deterministic encapsulation is required, e.g. for known-answer tests.
+func (kem *KeyEncapsulation) EncapSecretDerand(publicKey []byte, seed []byte) (ciphertext,
+	sharedSecret []byte, err error,
+) {
+	if kem.algDetails.LengthEncapsSeed == 0 {
+		return nil, nil, errors.New(`"` + kem.algDetails.Name +
+			`" KEM does not support derandomized encapsulation`)
+	}
+	if len(publicKey) != kem.algDetails.LengthPublicKey {
+		return nil, nil, errors.New("incorrect public key length")
+	}
+	if len(seed) != kem.algDetails.LengthEncapsSeed {
+		return nil, nil, errors.New("incorrect seed length")
+	}
+
+	ciphertext = make([]byte, kem.algDetails.LengthCiphertext)
+	sharedSecret = make([]byte, kem.algDetails.LengthSharedSecret)
+
+	rv := C.OQS_KEM_encaps_derand(
+		kem.kem,
+		bytePtr(ciphertext),
+		bytePtr(sharedSecret),
+		bytePtr(publicKey),
+		bytePtr(seed),
 	)
 
 	if rv != C.OQS_SUCCESS {
