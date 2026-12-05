@@ -69,7 +69,9 @@ func TestDestroy(t *testing.T) {
 		}
 		oqs.Destroy()
 		oqs.Destroy()
-		os.Stdout.WriteString(destroyChildMarker + "\n")
+		if _, err := os.Stdout.WriteString(destroyChildMarker + "\n"); err != nil {
+			t.Fatal(err)
+		}
 		return
 	}
 
