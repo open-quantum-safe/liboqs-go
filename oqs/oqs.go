@@ -12,6 +12,7 @@ import "C"
 import (
 	"errors"
 	"fmt"
+	"sync"
 	"unsafe"
 )
 
@@ -39,6 +40,38 @@ func LiboqsVersion() string {
 // secret keys etc.
 func MemCleanse(v []byte) {
 	C.OQS_MEM_cleanse(unsafe.Pointer(&v[0]), C.size_t(len(v)))
+}
+
+// destroyOnce makes Destroy idempotent.
+var destroyOnce sync.Once
+
+// Destroy releases the resources that liboqs holds for the whole process,
+// such as the OpenSSL objects it prefetches, by invoking the liboqs
+// OQS_destroy() function. Calling it is optional, since the operating system
+// reclaims these resources at exit; it is useful e.g. to keep leak checkers
+// quiet.
+//
+// Call Destroy only once the program has finished using liboqs-go, after all
+// goroutines that use it have returned. After Destroy, no other liboqs-go
+// function may be called: liboqs does not re-create the freed objects, and
+// operations that need them terminate the process. Calling Destroy again has no
+// effect.
+func Destroy() {
+	destroyOnce.Do(func() {
+		C.OQS_destroy()
+	})
+}
+
+// ThreadStop releases the OpenSSL resources that liboqs allocated for the
+// calling OS thread, by invoking the liboqs OQS_thread_stop() function. It
+// has an effect only when liboqs is built with OpenSSL.
+//
+// Goroutines are not tied to OS threads, so ThreadStop is only meaningful in a
+// goroutine that has called runtime.LockOSThread and is about to return
+// without unlocking, which makes the Go runtime terminate the thread. Make it
+// the last liboqs-go call on that thread. Other threads are unaffected.
+func ThreadStop() {
+	C.OQS_thread_stop()
 }
 
 /**************** END Misc functions ****************/
