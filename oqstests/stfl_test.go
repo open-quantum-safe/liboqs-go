@@ -30,7 +30,7 @@ func readSTFLVector(t *testing.T, file string) (publicKey, message, signature []
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	fields := map[string][]byte{}
 	scanner := bufio.NewScanner(f)
