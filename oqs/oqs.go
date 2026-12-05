@@ -440,6 +440,7 @@ type SignatureDetails struct {
 	Version            string
 	ClaimedNISTLevel   int
 	IsEUFCMA           bool
+	IsSUFCMA           bool
 	SigWithCtxSupport  bool
 	LengthPublicKey    int
 	LengthSecretKey    int
@@ -454,6 +455,7 @@ func (sigDetails SignatureDetails) String() string {
 		"Version: %s\n"+
 		"Claimed NIST level: %d\n"+
 		"Is EUF_CMA: %v\n"+
+		"Is SUF_CMA: %v\n"+
 		"Supports context string: %v\n"+
 		"Length public key (bytes): %d\n"+
 		"Length secret key (bytes): %d\n"+
@@ -462,6 +464,7 @@ func (sigDetails SignatureDetails) String() string {
 		sigDetails.Version,
 		sigDetails.ClaimedNISTLevel,
 		sigDetails.IsEUFCMA,
+		sigDetails.IsSUFCMA,
 		sigDetails.SigWithCtxSupport,
 		sigDetails.LengthPublicKey,
 		sigDetails.LengthSecretKey,
@@ -504,6 +507,7 @@ func (sig *Signature) Init(algName string, secretKey []byte) error {
 	sig.algDetails.Version = C.GoString(sig.sig.alg_version)
 	sig.algDetails.ClaimedNISTLevel = int(sig.sig.claimed_nist_level)
 	sig.algDetails.IsEUFCMA = bool(sig.sig.euf_cma)
+	sig.algDetails.IsSUFCMA = bool(sig.sig.suf_cma)
 	sig.algDetails.SigWithCtxSupport = bool(sig.sig.sig_with_ctx_support)
 	sig.algDetails.LengthPublicKey = int(sig.sig.length_public_key)
 	sig.algDetails.LengthSecretKey = int(sig.sig.length_secret_key)
