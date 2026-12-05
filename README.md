@@ -26,6 +26,7 @@ GitHub actions.
 The project contains the following files and directories:
 
 - **`oqs/oqs.go`: main package file for the wrapper**
+- `oqs/stfl.go`: stateful signature verification (XMSS, XMSS^MT, LMS/HSS)
 - `.config/liboqs-go.pc`: `pkg-config` configuration file needed by `cgo`
 - `.config-static/liboqs-go.pc`: `pkg-config` configuration file needed by
   `cgo` when linking statically against liboqs
@@ -222,6 +223,10 @@ go test -v ./oqstests
 
 On Windows, you may need to replace forward-slashes `/` by back-slashes `\`.
 
+The stateful signature tests are skipped unless liboqs was built with the
+stateful signature algorithms enabled (see
+[Stateful signatures](#stateful-signatures)).
+
 ---
 
 ## Usage in standalone applications
@@ -238,6 +243,20 @@ The examples in the
 [`examples`](https://github.com/open-quantum-safe/liboqs-go/tree/main/examples)
 directory are self-explanatory and provide more details about the wrapper's
 API.
+
+### Stateful signatures
+
+`oqs.StatefulSignature` verifies XMSS, XMSS^MT and LMS/HSS signatures. It does
+not support key generation or signing, which require careful management of the
+secret key state. liboqs disables the stateful signature algorithms by default;
+to use them, build liboqs with
+
+```shell
+cmake -S liboqs -B liboqs/build -DBUILD_SHARED_LIBS=ON \
+  -DOQS_ENABLE_SIG_STFL_XMSS=ON -DOQS_ENABLE_SIG_STFL_LMS=ON
+```
+
+`oqs.EnabledStatefulSigs()` lists the algorithms available at runtime.
 
 ---
 
