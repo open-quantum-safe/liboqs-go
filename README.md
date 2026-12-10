@@ -74,9 +74,19 @@ The project contains the following files and directories:
 
 ## Functional restrictions
 
-No known issues as of liboqs-0.15.0
+No known issues as of liboqs 0.17.0
 
-**Important:** As of liboqs 0.15.0, Dilithium has been removed. Users should migrate to ML-DSA (FIPS 204) instead. SPHINCS+ is still supported in liboqs 0.15.0 but will be removed in 0.16.0 and replaced by SLH-DSA.
+**Important:**
+
+- Dilithium was removed in liboqs 0.15.0 and SPHINCS+ in liboqs 0.16.0. Users
+  should migrate to ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) instead.
+- liboqs 0.17.0 disables Classic McEliece by default and is the last version
+  to support it: liboqs 0.18.0 will remove it. To use it with liboqs 0.17.0,
+  build liboqs with `-DOQS_ENABLE_KEM_CLASSIC_MCELIECE=ON`.
+- liboqs 0.17.0 requires OpenSSL 3.0 or newer, unless it is built without
+  OpenSSL (`-DOQS_USE_OPENSSL=OFF`).
+- Stateful signatures (XMSS, XMSS^MT and LMS/HSS) can only be verified, not
+  generated; see [Stateful signatures](#stateful-signatures).
 
 ---
 

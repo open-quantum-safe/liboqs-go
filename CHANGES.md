@@ -1,5 +1,20 @@
 # Changelog for liboqs-go
 
+## Version 0.17.0 - December 10, 2026
+
+- Updated compatibility for liboqs 0.17.0; see the [liboqs 0.17.0 release notes](https://github.com/open-quantum-safe/liboqs/releases/tag/0.17.0) for all changes in liboqs
+- Added derandomized KEM key generation and encapsulation, `KeyEncapsulation.GenerateKeyPairDerand` and `KeyEncapsulation.EncapSecretDerand`. The seed lengths they require are in the new `LengthKeypairSeed` and `LengthEncapsSeed` fields of `KeyEncapsulationDetails`, which are 0 for KEMs without derandomized support (in liboqs 0.17.0, every KEM other than ML-KEM)
+- Added the `IsSUFCMA` field to `SignatureDetails`, which reports whether a signature scheme claims strong unforgeability (SUF-CMA)
+- Added `Destroy` and `ThreadStop`, which call the liboqs cleanup functions `OQS_destroy` and `OQS_thread_stop`
+- Added verification of the stateful signature schemes XMSS, XMSS^MT and LMS/HSS, through the new `StatefulSignature` type and `EnabledStatefulSigs` and related functions. Key generation and signing are not supported. liboqs disables these schemes by default; see [README.md](https://github.com/open-quantum-safe/liboqs-go/blob/main/README.md#stateful-signatures)
+- The ML-DSA external-mu variants (`ML-DSA-44-extmu`, `ML-DSA-65-extmu`, `ML-DSA-87-extmu`) listed under liboqs-go 0.16.0 were added to liboqs after its 0.16.0 release, so they are first available with liboqs 0.17.0
+- **Breaking change:** liboqs 0.17.0 replaces MQOM v2 (`mqom2_*`) with the incompatible MQOM v3 (`mqom3_*`), and updates UOV, MAYO and SNOVA to NIST round 3: for most of their parameter sets, keys and signatures from liboqs 0.16.0 are not interoperable
+- **Breaking change:** liboqs 0.17.0 disables Classic McEliece by default (build liboqs with `-DOQS_ENABLE_KEM_CLASSIC_MCELIECE=ON` to use it), and liboqs 0.18.0 will remove it
+- liboqs 0.17.0 requires OpenSSL 3.0 or newer when built with OpenSSL (the default)
+- liboqs 0.17.0 adds the signature schemes SQIsign, SDitH, QR-UOV and FAEST, which liboqs-go supports without changes
+- The CI now builds liboqs with XMSS and LMS enabled, so that the stateful signature tests run
+- Added a GOVERNANCE.md file
+
 ## Version 0.16.0 - August 11, 2026
 
 - Updated compatibility for liboqs 0.16.0

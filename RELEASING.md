@@ -23,9 +23,13 @@ Flow:
 
 ## Upstream liboqs trigger
 
-`release.yml` listens for a `liboqs-go-release` `repository_dispatch` (`client_payload.version` = liboqs release tag), sent from liboqs on `release: published`.
+`release.yml` listens for a `liboqs-go-release` `repository_dispatch` (`client_payload.version` = liboqs release tag), meant to be sent from liboqs on `release: published`.
 
-- Upstream liboqs PR: [open-quantum-safe/liboqs#2494](https://github.com/open-quantum-safe/liboqs/pull/2494)
+liboqs does not send it: the upstream PR that would have, [open-quantum-safe/liboqs#2494](https://github.com/open-quantum-safe/liboqs/pull/2494), was closed without being merged. Until liboqs sends it, start each release by hand once main is prepped, with the liboqs version and no `v`:
+
+```shell
+gh workflow run release.yml -R open-quantum-safe/liboqs-go -f version=0.17.0
+```
 
 ## Before a release
 

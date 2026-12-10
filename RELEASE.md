@@ -1,4 +1,4 @@
-# liboqs-go version 0.16.0
+# liboqs-go version 0.17.0
 
 ---
 
@@ -24,8 +24,8 @@ See in particular limitations on intended use.
 
 ## Release notes
 
-This release of liboqs-go was released on August 11, 2026. Its release page on
-GitHub is https://github.com/open-quantum-safe/liboqs-go/releases/tag/v0.16.0.
+This release of liboqs-go was released on December 10, 2026. Its release page on
+GitHub is https://github.com/open-quantum-safe/liboqs-go/releases/tag/v0.17.0.
 
 ---
 
