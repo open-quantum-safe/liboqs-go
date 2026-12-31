@@ -28,3 +28,15 @@ func TestMemCleanse(t *testing.T) {
 		}
 	}
 }
+
+// TestRandomBytesInPlaceNegativeLength tests that a negative length reads no
+// bytes instead of being converted to a huge size_t.
+func TestRandomBytesInPlaceNegativeLength(t *testing.T) {
+	v := []byte{1, 2, 3, 4}
+	oqs.RandomBytesInPlace(v, -1)
+	for i, b := range v {
+		if b != byte(i+1) {
+			t.Errorf("RandomBytesInPlace(v, -1) changed v[%d] to %d", i, b)
+		}
+	}
+}
