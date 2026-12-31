@@ -348,3 +348,12 @@ func TestUnsupportedSignature(t *testing.T) {
 		t.Fatal("Unsupported signature should have emitted an error")
 	}
 }
+
+// TestSigNameOutOfRange tests that SigName rejects out-of-range algorithm IDs.
+func TestSigNameOutOfRange(t *testing.T) {
+	for _, id := range []int{-1, oqs.MaxNumberSigs()} {
+		if name, err := oqs.SigName(id); err == nil {
+			t.Errorf("SigName(%d) = %q, should have emitted an error", id, name)
+		}
+	}
+}

@@ -108,7 +108,7 @@ func IsKEMSupported(algName string) bool {
 
 // KEMName returns the KEM algorithm name from its corresponding numerical ID.
 func KEMName(algID int) (string, error) {
-	if algID >= MaxNumberKEMs() {
+	if algID < 0 || algID >= MaxNumberKEMs() {
 		return "", errors.New("algorithm ID out of range")
 	}
 	return C.GoString(C.OQS_KEM_alg_identifier(C.size_t(algID))), nil
@@ -436,7 +436,7 @@ func IsSigSupported(algName string) bool {
 // SigName returns the signature algorithm name from its corresponding
 // numerical ID.
 func SigName(algID int) (string, error) {
-	if algID >= MaxNumberSigs() {
+	if algID < 0 || algID >= MaxNumberSigs() {
 		return "", errors.New("algorithm ID out of range")
 	}
 	return C.GoString(C.OQS_SIG_alg_identifier(C.size_t(algID))), nil

@@ -150,3 +150,12 @@ func TestUnsupportedKeyEncapsulation(t *testing.T) {
 		t.Errorf("Unsupported KEM should have emitted an error")
 	}
 }
+
+// TestKEMNameOutOfRange tests that KEMName rejects out-of-range algorithm IDs.
+func TestKEMNameOutOfRange(t *testing.T) {
+	for _, id := range []int{-1, oqs.MaxNumberKEMs()} {
+		if name, err := oqs.KEMName(id); err == nil {
+			t.Errorf("KEMName(%d) = %q, should have emitted an error", id, name)
+		}
+	}
+}
