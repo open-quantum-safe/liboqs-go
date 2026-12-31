@@ -39,7 +39,7 @@ func LiboqsVersion() string {
 // OQS_MEM_cleanse() function. Use it to clean "hot" memory areas, such as
 // secret keys etc.
 func MemCleanse(v []byte) {
-	C.OQS_MEM_cleanse(unsafe.Pointer(&v[0]), C.size_t(len(v)))
+	C.OQS_MEM_cleanse(unsafe.Pointer(bytePtr(v)), C.size_t(len(v)))
 }
 
 // destroyOnce makes Destroy idempotent.
@@ -747,8 +747,7 @@ func randAlgorithmPtr(randomArray *C.uint8_t, bytesToRead C.size_t) {
 // selected by RandomBytesSwitchAlgorithm.
 func RandomBytes(bytesToRead int) []byte {
 	result := make([]byte, bytesToRead)
-	C.OQS_randombytes((*C.uint8_t)(unsafe.Pointer(&result[0])),
-		C.size_t(bytesToRead))
+	C.OQS_randombytes(bytePtr(result), C.size_t(bytesToRead))
 	return result
 }
 
@@ -760,8 +759,7 @@ func RandomBytesInPlace(randomArray []byte, bytesToRead int) {
 	if bytesToRead > len(randomArray) {
 		bytesToRead = len(randomArray)
 	}
-	C.OQS_randombytes((*C.uint8_t)(unsafe.Pointer(&randomArray[0])),
-		C.size_t(bytesToRead))
+	C.OQS_randombytes(bytePtr(randomArray), C.size_t(bytesToRead))
 }
 
 // RandomBytesSwitchAlgorithm switches the core OQS_randombytes to use the
