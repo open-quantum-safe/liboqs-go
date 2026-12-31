@@ -754,10 +754,14 @@ func RandomBytes(bytesToRead int) []byte {
 // RandomBytesInPlace generates bytesToRead random bytes. This implementation
 // uses either the default RNG algorithm ("system"), or whichever algorithm has
 // been selected by RandomBytesSwitchAlgorithm. If bytesToRead exceeds the size
-// of randomArray, only len(randomArray) bytes are read.
+// of randomArray, only len(randomArray) bytes are read. If bytesToRead is
+// negative, no bytes are read.
 func RandomBytesInPlace(randomArray []byte, bytesToRead int) {
 	if bytesToRead > len(randomArray) {
 		bytesToRead = len(randomArray)
+	}
+	if bytesToRead < 0 {
+		bytesToRead = 0
 	}
 	C.OQS_randombytes(bytePtr(randomArray), C.size_t(bytesToRead))
 }
